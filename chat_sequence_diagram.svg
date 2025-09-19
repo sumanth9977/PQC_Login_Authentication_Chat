@@ -1,0 +1,222 @@
+<svg viewBox="0 0 1200 1400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1200" height="1400" fill="#f8f9fa"/>
+  
+  <!-- Title -->
+  <text x="600" y="30" text-anchor="middle" font-size="22" font-weight="bold" fill="#2d3748">
+    End-to-End ML-KEM Chat Flow with Key Persistence
+  </text>
+  
+  <!-- Frontend Section -->
+  <rect x="50" y="60" width="500" height="1280" fill="#e6fffa" stroke="#319795" stroke-width="2" rx="10"/>
+  <text x="300" y="85" text-anchor="middle" font-size="18" font-weight="bold" fill="#319795">FRONTEND (Browser)</text>
+  
+  <!-- Backend Section -->
+  <rect x="650" y="60" width="500" height="1280" fill="#fdf2f8" stroke="#d53f8a" stroke-width="2" rx="10"/>
+  <text x="900" y="85" text-anchor="middle" font-size="18" font-weight="bold" fill="#d53f8a">BACKEND (Server)</text>
+  
+  <!-- SECTION 1: INITIAL KEY EXCHANGE -->
+  <text x="600" y="120" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">INITIAL KEY EXCHANGE (First Time Chat Created)</text>
+  
+  <!-- Step 0: Server Startup -->
+  <rect x="680" y="140" width="440" height="65" fill="#fed7d7" stroke="#e53e3e" rx="5"/>
+  <text x="900" y="158" text-anchor="middle" font-size="14" font-weight="bold">Step 0: Server Startup</text>
+  <text x="900" y="175" text-anchor="middle" font-size="12">Generate a single, server-wide ML-KEM-768 keypair</text>
+  <text x="900" y="190" text-anchor="middle" font-size="10" fill="#666">Public Key (1184 bytes) to be shared</text>
+  <text x="900" y="200" text-anchor="middle" font-size="10" fill="#666">Private Key (2400 bytes) stored securely</text>
+  
+  <!-- Step 1: Request Chat -->
+  <rect x="80" y="220" width="200" height="40" fill="#bee3f8" stroke="#3182ce" rx="5"/>
+  <text x="180" y="235" text-anchor="middle" font-size="12" font-weight="bold">Step 1: Request Chat</text>
+  <text x="180" y="250" text-anchor="middle" font-size="11">POST /chat/start</text>
+  
+  <!-- Arrow Step 1 -->
+  <path d="M 280 240 L 650 240" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="465" y="235" text-anchor="middle" font-size="10" fill="#4a5568">Request new chat session</text>
+  
+  <!-- Step 2: Backend Returns Public Key -->
+  <rect x="680" y="270" width="440" height="50" fill="#fed7d7" stroke="#e53e3e" rx="5"/>
+  <text x="900" y="288" text-anchor="middle" font-size="14" font-weight="bold">Step 2: Backend Returns Public Key</text>
+  <text x="900" y="303" text-anchor="middle" font-size="12">Server creates session and returns ML-KEM-768 Public Key</text>
+  
+  <!-- Arrow Step 2 Response -->
+  <path d="M 680 295 L 280 295" stroke="#38a169" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="480" y="290" text-anchor="middle" font-size="10" fill="#38a169">Returns Public Key + Session ID</text>
+  
+  <!-- Step 3: Frontend Encapsulation -->
+  <rect x="80" y="330" width="440" height="85" fill="#c6f6d5" stroke="#38a169" rx="5"/>
+  <text x="300" y="348" text-anchor="middle" font-size="14" font-weight="bold">Step 3: Frontend Encapsulates a New Secret</text>
+  <text x="300" y="365" text-anchor="middle" font-size="12">mlkem.encap(serverPublicKey)</text>
+  <text x="200" y="385" font-size="11" font-weight="bold" fill="#e53e3e">① Shared Secret (32 bytes)</text>
+  <text x="200" y="395" font-size="10" fill="#666">Randomly generated secret</text>
+  <text x="400" y="385" font-size="11" font-weight="bold" fill="#3182ce">② Ciphertext (1088 bytes)</text>
+  <text x="400" y="395" font-size="10" fill="#666">The "locked box" holding the secret</text>
+  <text x="300" y="408" text-anchor="middle" font-size="10" fill="#38a169">Shared Secret immediately saved to browser's localStorage (cache)</text>
+  
+  <!-- Step 4: Send Ciphertext & Backend Decapsulation -->
+  <rect x="680" y="330" width="440" height="85" fill="#fed7d7" stroke="#e53e3e" rx="5"/>
+  <text x="900" y="348" text-anchor="middle" font-size="14" font-weight="bold">Step 4: Backend Decapsulates Ciphertext</text>
+  <text x="900" y="365" text-anchor="middle" font-size="12">mlkem.decap(ciphertext, serverPrivateKey)</text>
+  <text x="900" y="385" text-anchor="middle" font-size="11" font-weight="bold" fill="#e53e3e">Recovers the exact same ① Shared Secret</text>
+  <text x="900" y="400" text-anchor="middle" font-size="10" fill="#666">Shared Secret saved to Database (source of truth) for this session</text>
+  
+  <!-- Arrow Step 4 -->
+  <path d="M 520 372 L 680 372" stroke="#3182ce" stroke-width="4" marker-end="url(#arrowhead)"/>
+  <text x="600" y="367" text-anchor="middle" font-size="10" fill="#3182ce">Send Ciphertext ONLY</text>
+  <text x="600" y="379" text-anchor="middle" font-size="10" fill="#3182ce">POST /chat/exchange</text>
+  
+  <!-- SECTION 2: SECURE MESSAGING FLOW -->
+  <text x="600" y="445" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">SECURE MESSAGING FLOW</text>
+  
+  <!-- Step 5: AES Key Derivation -->
+  <rect x="80" y="465" width="440" height="60" fill="#d6f5d6" stroke="#38a169" rx="5"/>
+  <text x="300" y="483" text-anchor="middle" font-size="14" font-weight="bold">Step 5: Derive Session Key (On-the-Fly)</text>
+  <text x="300" y="498" text-anchor="middle" font-size="12">Derive temporary AES-256-GCM Key from Shared Secret</text>
+  <text x="300" y="513" text-anchor="middle" font-size="10" fill="#666">This AES key exists only in memory and is never stored</text>
+  
+  <!-- Step 6: Encrypt & Send Message -->
+  <rect x="80" y="535" width="440" height="70" fill="#bee3f8" stroke="#3182ce" rx="5"/>
+  <text x="300" y="553" text-anchor="middle" font-size="14" font-weight="bold">Step 6: Encrypt and Send Message</text>
+  <text x="180" y="570" font-size="11">User types: "Hello!"</text>
+  <text x="180" y="585" font-size="11">AES encrypts to: "xK9#mP..."</text>
+  <text x="400" y="570" font-size="11">+ 12-byte nonce</text>
+  <text x="400" y="585" font-size="11">+ authentication tag</text>
+  <text x="300" y="598" text-anchor="middle" font-size="10" fill="#666">POST /chat/send with encrypted data + nonce</text>
+  
+  <!-- Step 7: Blind Storage -->
+  <rect x="680" y="535" width="440" height="70" fill="#fbb6ce" stroke="#d53f8a" rx="5"/>
+  <text x="900" y="553" text-anchor="middle" font-size="14" font-weight="bold">Step 7: Blind Storage</text>
+  <text x="900" y="568" text-anchor="middle" font-size="12">Backend stores encrypted data and nonce in database</text>
+  <text x="900" y="583" text-anchor="middle" font-size="12" font-weight="bold" fill="#e53e3e">It cannot read the message</text>
+  <text x="900" y="598" text-anchor="middle" font-size="10" fill="#666">Returns success confirmation</text>
+  
+  <!-- Arrow Message Send -->
+  <path d="M 520 570 L 680 570" stroke="#3182ce" stroke-width="3" marker-end="url(#arrowhead)"/>
+  
+  <!-- Steps 8 & 9: Retrieve & Decrypt -->
+  <rect x="680" y="620" width="440" height="50" fill="#fbb6ce" stroke="#d53f8a" rx="5"/>
+  <text x="900" y="638" text-anchor="middle" font-size="14" font-weight="bold">Step 8: Message Retrieval</text>
+  <text x="900" y="653" text-anchor="middle" font-size="12">GET /chat/messages returns encrypted data + nonces</text>
+  
+  <rect x="80" y="620" width="440" height="65" fill="#c6f6d5" stroke="#38a169" rx="5"/>
+  <text x="300" y="638" text-anchor="middle" font-size="14" font-weight="bold">Step 9: Decrypt Messages</text>
+  <text x="180" y="655" font-size="11">Receives: "xK9#mP..."</text>
+  <text x="180" y="668" font-size="11">AES decrypts to: "Hello!"</text>
+  <text x="400" y="655" font-size="11">Uses same AES key</text>
+  <text x="400" y="668" font-size="11">(re-derived if needed)</text>
+  
+  <!-- Arrow Message Retrieve -->
+  <path d="M 680 645 L 520 645" stroke="#38a169" stroke-width="3" marker-end="url(#arrowhead)"/>
+  
+  <!-- SECTION 3: NEW DEVICE SCENARIO -->
+  <text x="600" y="715" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">SCENARIO: User Logs in on a New Device</text>
+  
+  <!-- Step A: Key Not Found -->
+  <rect x="80" y="735" width="440" height="60" fill="#fff5f5" stroke="#e53e3e" rx="5"/>
+  <text x="300" y="753" text-anchor="middle" font-size="14" font-weight="bold">Step A: Key Not Found Locally</text>
+  <text x="300" y="768" text-anchor="middle" font-size="12">User selects chat. App checks localStorage for Shared Secret</text>
+  <text x="300" y="783" text-anchor="middle" font-size="12" font-weight="bold" fill="#e53e3e">Not found - new device!</text>
+  
+  <!-- Step B: Request from Source of Truth -->
+  <rect x="680" y="735" width="440" height="60" fill="#fed7d7" stroke="#e53e3e" rx="5"/>
+  <text x="900" y="753" text-anchor="middle" font-size="14" font-weight="bold">Step B: Backend Authenticates and Provides</text>
+  <text x="900" y="768" text-anchor="middle" font-size="12">Server verifies user identity and retrieves</text>
+  <text x="900" y="783" text-anchor="middle" font-size="12">requested Shared Secret from database</text>
+  
+  <!-- Arrow Step B -->
+  <path d="M 520 765 L 680 765" stroke="#e53e3e" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="600" y="760" text-anchor="middle" font-size="10" fill="#e53e3e">POST /chat/shared-secret</text>
+  
+  <path d="M 680 775 L 520 775" stroke="#38a169" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="600" y="790" text-anchor="middle" font-size="10" fill="#38a169">Returns Shared Secret</text>
+  
+  <!-- Step C: Key Restored -->
+  <rect x="80" y="810" width="440" height="60" fill="#c6f6d5" stroke="#38a169" rx="5"/>
+  <text x="300" y="828" text-anchor="middle" font-size="14" font-weight="bold">Step C: Key Restored and Cached</text>
+  <text x="300" y="843" text-anchor="middle" font-size="12">Frontend receives Shared Secret. Can now decrypt messages!</text>
+  <text x="300" y="858" text-anchor="middle" font-size="10" fill="#666">Also saves to this device's localStorage for future use</text>
+  
+  <!-- SECTION 4: MULTI-USER MESSAGE READING -->
+  <text x="600" y="905" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">SCENARIO: How Other Users (Bob) Read Messages from Sender (Alice)</text>
+  
+  <!-- Step 10: Bob Opens Chat Session -->
+  <rect x="80" y="925" width="200" height="50" fill="#e2e8f0" stroke="#4a5568" rx="5"/>
+  <text x="180" y="943" text-anchor="middle" font-size="12" font-weight="bold">Step 10: Bob Opens Chat</text>
+  <text x="180" y="958" text-anchor="middle" font-size="11">Bob selects Alice chat session</text>
+  
+  <!-- Step 11: Check localStorage -->
+  <rect x="80" y="985" width="440" height="60" fill="#fed7d7" stroke="#e53e3e" rx="5"/>
+  <text x="300" y="1003" text-anchor="middle" font-size="12" font-weight="bold">Step 11: Check Local Storage for Shared Secret</text>
+  <text x="300" y="1018" text-anchor="middle" font-size="11">Bob's device checks localStorage using session_id as key</text>
+  <text x="300" y="1033" text-anchor="middle" font-size="10" fill="#666">localStorage.getItem(`true_mlkem_key_${session_id}`)</text>
+  
+  <!-- Branch: Secret Found -->
+  <rect x="80" y="1055" width="200" height="65" fill="#c6f6d5" stroke="#38a169" rx="5"/>
+  <text x="180" y="1073" text-anchor="middle" font-size="12" font-weight="bold">Step 12A: Secret Found</text>
+  <text x="180" y="1088" text-anchor="middle" font-size="11">Derive AES key locally</text>
+  <text x="180" y="1103" text-anchor="middle" font-size="10" fill="#666">No backend call needed</text>
+  
+  <!-- Branch: Secret Not Found -->
+  <rect x="320" y="1055" width="200" height="65" fill="#fff5f5" stroke="#e53e3e" rx="5"/>
+  <text x="420" y="1073" text-anchor="middle" font-size="12" font-weight="bold">Step 12B: Secret Missing</text>
+  <text x="420" y="1088" text-anchor="middle" font-size="11">Request from backend</text>
+  <text x="420" y="1103" text-anchor="middle" font-size="10" fill="#e53e3e">Uses Session ID + JWT Auth</text>
+  
+  <!-- Step 13: Backend Returns Secret -->
+  <rect x="680" y="1055" width="440" height="65" fill="#fbb6ce" stroke="#d53f8a" rx="5"/>
+  <text x="900" y="1073" text-anchor="middle" font-size="14" font-weight="bold">Step 13: Backend Returns Secret</text>
+  <text x="900" y="1088" text-anchor="middle" font-size="12">NO ML-KEM! Just database lookup</text>
+  <text x="900" y="1103" text-anchor="middle" font-size="10" fill="#666">Uses session_id + user auth to find stored secret</text>
+  
+  <!-- Arrow Step 12B to 13 -->
+  <path d="M 520 1088 L 680 1088" stroke="#e53e3e" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="600" y="1083" text-anchor="middle" font-size="10" fill="#e53e3e">POST /chat/shared-secret</text>
+  <text x="600" y="1095" text-anchor="middle" font-size="9" fill="#e53e3e">{session_id + JWT token}</text>
+  
+  <!-- Arrow Step 13 Response -->
+  <path d="M 680 1098 L 520 1098" stroke="#38a169" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="600" y="1113" text-anchor="middle" font-size="10" fill="#38a169">Returns same Shared Secret</text>
+  
+  <!-- Step 14: Request Messages -->
+  <rect x="80" y="1130" width="200" height="50" fill="#bee3f8" stroke="#3182ce" rx="5"/>
+  <text x="180" y="1148" text-anchor="middle" font-size="12" font-weight="bold">Step 14: Request Messages</text>
+  <text x="180" y="1163" text-anchor="middle" font-size="11">GET /chat/messages</text>
+  
+  <!-- Step 15: Backend Returns Encrypted Messages -->
+  <rect x="680" y="1130" width="440" height="50" fill="#fbb6ce" stroke="#d53f8a" rx="5"/>
+  <text x="900" y="1148" text-anchor="middle" font-size="14" font-weight="bold">Step 15: Return Encrypted Messages</text>
+  <text x="900" y="1163" text-anchor="middle" font-size="12">All of Alice's encrypted messages + nonces</text>
+  
+  <!-- Arrow Step 14 -->
+  <path d="M 280 1155 L 680 1155" stroke="#3182ce" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="480" y="1150" text-anchor="middle" font-size="10" fill="#3182ce">session_id + auth</text>
+  
+  <!-- Arrow Step 15 Response -->
+  <path d="M 680 1165 L 280 1165" stroke="#38a169" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="480" y="1180" text-anchor="middle" font-size="10" fill="#38a169">Encrypted data + nonces</text>
+  
+  <!-- Step 16: Bob Decrypts Alice's Messages -->
+  <rect x="80" y="1190" width="440" height="65" fill="#c6f6d5" stroke="#38a169" rx="5"/>
+  <text x="300" y="1208" text-anchor="middle" font-size="14" font-weight="bold">Step 16: Bob Decrypts Alice's Messages</text>
+  <text x="180" y="1225" font-size="11">Receives: "xK9#mP..." from Alice</text>
+  <text x="180" y="1238" font-size="11">AES decrypts to: "Hello Bob!"</text>
+  <text x="400" y="1225" font-size="11">Uses same AES key</text>
+  <text x="400" y="1238" font-size="11">Bob can now read Alice's messages!</text>
+  
+  <!-- SECTION 5: Summary Box -->
+  <rect x="80" y="1270" width="1040" height="105" fill="#fffbf0" stroke="#d69e2e" stroke-width="2" rx="5"/>
+  <text x="600" y="1290" text-anchor="middle" font-size="16" font-weight="bold" fill="#d69e2e">Key Technical Details</text>
+  <text x="90" y="1308" font-size="12" fill="#744210">• ML-KEM is used ONLY ONCE per chat session (Steps 3-4) to establish the Shared Secret</text>
+  <text x="90" y="1322" font-size="12" fill="#744210">• Bob retrieves the Shared Secret using session_id + JWT authentication (NO ML-KEM)</text>
+  <text x="90" y="1336" font-size="12" fill="#744210">• Both Alice and Bob derive the same AES key from the same Shared Secret</text>
+  <text x="90" y="1350" font-size="12" fill="#744210">• The server can facilitate secure communication via ML-KEM but can never read user messages</text>
+  <text x="90" y="1364" font-size="12" fill="#744210">• Different chat pairs (Alice-Bob, Alice-Charlie) have completely different Shared Secrets</text>
+  
+  <!-- Arrow marker definition -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+     refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4a5568"/>
+    </marker>
+  </defs>
+</svg>

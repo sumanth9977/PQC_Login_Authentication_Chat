@@ -1,0 +1,619 @@
+{
+  "info": {
+    "name": "ML-KEM-768 + ML-DSA Post-Quantum Cryptography API",
+    "description": "Complete API collection for Enhanced ML-KEM-768 + ML-DSA authentication and chat system with step-by-step logging. Includes both Authentication Server (port 5001) and Chat Server (port 5002) endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "3.1.0-ENHANCED"
+  },
+  "variable": [
+    {
+      "key": "auth_base_url",
+      "value": "http://localhost:5001",
+      "description": "Authentication server base URL"
+    },
+    {
+      "key": "chat_base_url", 
+      "value": "http://localhost:5002",
+      "description": "Chat server base URL"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "description": "JWT token from authentication"
+    },
+    {
+      "key": "shared_secret",
+      "value": "",
+      "description": "Shared secret from ML-KEM authentication"
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "description": "Chat session ID"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication Server (Port 5001)",
+      "description": "ML-KEM-768 + ML-DSA authentication endpoints",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/",
+              "host": ["{{auth_base_url}}"],
+              "path": [""]
+            },
+            "description": "Check server health and get enhanced PQC server information including algorithm details, database status, and available features."
+          },
+          "response": []
+        },
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"test_user\",\n  \"email\": \"test@example.com\",\n  \"password\": \"securepass123\",\n  \"full_name\": \"Test User\",\n  \"display_name\": \"TestUser\"\n}"
+            },
+            "url": {
+              "raw": "{{auth_base_url}}/auth/register",
+              "host": ["{{auth_base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user with ML-KEM keypair generation. Creates user account with bcrypt password hashing and generates ML-KEM-768 keys."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Server ML-KEM Public Key",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/kem/pubkey",
+              "host": ["{{auth_base_url}}"],
+              "path": ["kem", "pubkey"]
+            },
+            "description": "STEP 2: Get server's ML-KEM-768 public key for encapsulation. This key is consistent for all users and used for FIPS 203 ML-KEM-768 encapsulation."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User ML-KEM Public Key",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/kem/pubkey/1",
+              "host": ["{{auth_base_url}}"],
+              "path": ["kem", "pubkey", "1"]
+            },
+            "description": "STEP 2: Get server's ML-KEM-768 public key for specific user. Includes client instructions for FIPS 203 encapsulation process."
+          },
+          "response": []
+        },
+        {
+          "name": "Get ML-DSA Information",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/auth/mldsa-info",
+              "host": ["{{auth_base_url}}"],
+              "path": ["auth", "mldsa-info"]
+            },
+            "description": "Get ML-DSA algorithm information including key sizes, signature sizes, and implementation details for FIPS 204 compliance."
+          },
+          "response": []
+        },
+        {
+          "name": "ML-KEM + ML-DSA Authentication Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ct\": \"<base64_ml_kem_ciphertext>\",\n  \"nonce\": \"<base64_aes_nonce>\",\n  \"enc\": \"<base64_encrypted_credentials>\",\n  \"mldsa_public_key\": \"<base64_mldsa_public_key>\",\n  \"mldsa_signature\": \"<base64_mldsa_signature>\",\n  \"timestamp\": \"2024-01-15T10:30:45.123Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{auth_base_url}}/auth/login",
+              "host": ["{{auth_base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "STEPS 6-10: Enhanced ML-KEM-768 + ML-DSA Post-Quantum Authentication with step-by-step logging. Requires:\n\n1. ML-KEM-768 ciphertext (1088 bytes base64)\n2. AES-GCM nonce (12 bytes base64)\n3. Encrypted credentials (base64)\n4. ML-DSA-44 public key (1312 bytes base64)\n5. ML-DSA-44 signature (2420 bytes base64)\n6. ISO timestamp\n\nNote: This is a complex endpoint that requires proper client-side ML-KEM encapsulation and ML-DSA signing. Use the React frontend for proper implementation.",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "if (pm.response.code === 200) {",
+                    "    const response = pm.response.json();",
+                    "    if (response.success && response.token) {",
+                    "        pm.collectionVariables.set('jwt_token', response.token);",
+                    "        pm.collectionVariables.set('shared_secret', response.shared_secret_b64);",
+                    "        console.log('Authentication successful! Token and shared secret stored.');",
+                    "    }",
+                    "}"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Access Protected Data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/secure-data",
+              "host": ["{{auth_base_url}}"],
+              "path": ["secure-data"]
+            },
+            "description": "Access PQC-protected data using ML-KEM derived JWT token. Requires both Authorization header with JWT token and X-Secret header with shared secret."
+          },
+          "response": []
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/users",
+              "host": ["{{auth_base_url}}"],
+              "path": ["users"]
+            },
+            "description": "List available users for PQC testing. Shows demo credentials and user information from SQLite database."
+          },
+          "response": []
+        },
+        {
+          "name": "Get PQC Information", 
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/pqc/info",
+              "host": ["{{auth_base_url}}"],
+              "path": ["pqc", "info"]
+            },
+            "description": "Get enhanced Post-Quantum Cryptography information including algorithm details, database integration, FIPS standards compliance, and implementation details."
+          },
+          "response": []
+        },
+        {
+          "name": "Get JWT Token Info",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/auth/token-info",
+              "host": ["{{auth_base_url}}"],
+              "path": ["auth", "token-info"]
+            },
+            "description": "Get information about current JWT token without verification. Shows token structure, expiration, and claims."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "💬 Chat Server (Port 5002)",
+      "description": "ML-KEM-768 end-to-end encrypted chat endpoints",
+      "item": [
+        {
+          "name": "Register for Chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{chat_base_url}}/chat/register",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "register"]
+            },
+            "description": "Register user for ML-KEM chat system. Initializes user in chat database for end-to-end encrypted messaging."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Available Chat Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "url": {
+              "raw": "{{chat_base_url}}/chat/users",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "users"]
+            },
+            "description": "Get list of available users for starting ML-KEM encrypted chat sessions. Shows users registered in the chat system."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Chat Sessions",
+          "request": {
+            "method": "GET", 
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "url": {
+              "raw": "{{chat_base_url}}/chat/sessions",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "sessions"]
+            },
+            "description": "Load existing chat sessions for the authenticated user. Shows session details, participants, and key exchange status."
+          },
+          "response": []
+        },
+        {
+          "name": "Start New Chat Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_username\": \"alice\"\n}"
+            },
+            "url": {
+              "raw": "{{chat_base_url}}/chat/start",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "start"]
+            },
+            "description": "STEP 1: Start new ML-KEM chat session with specified recipient. Creates session and initiates key exchange process.",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "if (pm.response.code === 200) {",
+                    "    const response = pm.response.json();",
+                    "    if (response.success && response.session_id) {",
+                    "        pm.collectionVariables.set('session_id', response.session_id);",
+                    "        console.log('Chat session created! Session ID stored.');",
+                    "    }",
+                    "}"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "ML-KEM Key Exchange",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization", 
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{chat_base_url}}/chat/exchange",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "exchange"]
+            },
+            "description": "STEP 2-4: ML-KEM key exchange process. First call gets server public key, second call with ciphertext completes the exchange.\n\nFor complete key exchange:\n1. First call: Get server public key\n2. Frontend: Perform ML-KEM encapsulation\n3. Second call: Send ciphertext for decapsulation\n\nNote: This requires proper client-side ML-KEM implementation for full functionality."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Chat Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "url": {
+              "raw": "{{chat_base_url}}/chat/messages/{{session_id}}",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "messages", "{{session_id}}"]
+            },
+            "description": "STEP 14 & 16: Get encrypted messages from chat session. Messages are encrypted with AES-256-GCM using ML-KEM derived keys. Requires session key for decryption."
+          },
+          "response": []
+        },
+        {
+          "name": "Send Encrypted Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\",\n  \"encrypted_message\": \"<base64_encrypted_message>\",\n  \"nonce\": \"<base64_nonce>\",\n  \"message_type\": \"text\"\n}"
+            },
+            "url": {
+              "raw": "{{chat_base_url}}/chat/send",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "send"]
+            },
+            "description": "STEP 6 & 7: Send encrypted message to chat session. Message must be pre-encrypted with AES-256-GCM using ML-KEM derived session key.\n\nNote: This endpoint expects already encrypted data. Use the React frontend for proper message encryption flow."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Shared Secret (New Device Recovery)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "X-Secret",
+                "value": "{{shared_secret}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{chat_base_url}}/chat/shared-secret",
+              "host": ["{{chat_base_url}}"],
+              "path": ["chat", "shared-secret"]
+            },
+            "description": "STEP 12B: Request ML-KEM shared secret from backend for new device scenario. Used when localStorage doesn't have the session key."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🧪 Testing & Examples",
+      "description": "Pre-configured requests for testing the PQC system",
+      "item": [
+        {
+          "name": "Complete Health Check Flow",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type", 
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_base_url}}/",
+              "host": ["{{auth_base_url}}"],
+              "path": [""]
+            },
+            "description": "Test both servers' health and get system information"
+          },
+          "response": []
+        },
+        {
+          "name": "Demo User: Alice Login (Placeholder)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"This is a placeholder for the complex ML-KEM + ML-DSA authentication process.\",\n  \"instructions\": \"Use the React frontend (SignIn.js) for proper authentication flow.\",\n  \"demo_user\": \"alice\",\n  \"demo_password\": \"wonderland\",\n  \"required_steps\": [\n    \"Step 1: Generate ML-DSA-44 keypair\",\n    \"Step 2: Get server ML-KEM-768 public key\", \n    \"Step 3: Perform ML-KEM-768 encapsulation\",\n    \"Step 4: Encrypt credentials with derived AES key\",\n    \"Step 5: Sign request with ML-DSA-44\",\n    \"Step 6: Send complete signed payload\"\n  ],\n  \"backend_handles\": [\n    \"Step 7: ML-DSA signature verification\",\n    \"Step 8: ML-KEM decapsulation\",\n    \"Step 9: Credential validation\",\n    \"Step 10: JWT token creation\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{auth_base_url}}/auth/login",
+              "host": ["{{auth_base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Placeholder showing the complexity of ML-KEM + ML-DSA authentication. The actual authentication requires:\n\n1. Client-side ML-KEM-768 encapsulation using server's public key\n2. AES-256-GCM encryption of credentials using derived key\n3. ML-DSA-44 signature of the entire request\n4. Proper base64 encoding of all cryptographic components\n\nUse the React frontend (SignIn.js) which implements the complete cryptographic flow with libraries:\n- mlkem (FIPS 203 ML-KEM-768)\n- @noble/post-quantum (FIPS 204 ML-DSA-44)\n- Web Crypto API (AES-256-GCM)\n\nDemo credentials:\n- alice / wonderland\n- bob / builder123\n- charlie / chocolate456\n- demo / demo123"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set default environment URLs if not set",
+          "if (!pm.collectionVariables.get('auth_base_url')) {",
+          "    pm.collectionVariables.set('auth_base_url', 'http://localhost:5001');",
+          "}",
+          "if (!pm.collectionVariables.get('chat_base_url')) {",
+          "    pm.collectionVariables.set('chat_base_url', 'http://localhost:5002');",
+          "}",
+          "",
+          "console.log('ML-KEM PQC API Collection');",
+          "console.log('Auth Server:', pm.collectionVariables.get('auth_base_url'));",
+          "console.log('Chat Server:', pm.collectionVariables.get('chat_base_url'));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test script for logging response info",
+          "if (pm.response.code >= 400) {",
+          "    console.log('Request failed with status:', pm.response.code);",
+          "    console.log('Response:', pm.response.text());",
+          "} else {",
+          "    console.log('Request successful:', pm.response.code);",
+          "}"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+<svg viewBox="0 0 1200 1300" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1200" height="1300" fill="#f8f9fa"/>
+  
+  <!-- Title -->
+  <text x="600" y="30" text-anchor="middle" font-size="22" font-weight="bold" fill="#2d3748">
+    ML-KEM-768 + ML-DSA-44 Authentication Flow (FIPS 203/204)
+  </text>
+  
+  <!-- Frontend Section -->
+  <rect x="50" y="60" width="500" height="980" fill="#e6fffa" stroke="#319795" stroke-width="2" rx="10"/>
+  <text x="300" y="85" text-anchor="middle" font-size="18" font-weight="bold" fill="#319795">FRONTEND (React + mlkem + @noble/post-quantum)</text>
+  
+  <!-- Backend Section -->
+  <rect x="650" y="60" width="500" height="980" fill="#fdf2f8" stroke="#d53f8a" stroke-width="2" rx="10"/>
+  <text x="900" y="85" text-anchor="middle" font-size="18" font-weight="bold" fill="#d53f8a">BACKEND (Python + liboqs)</text>
+  
+  <!-- SECTION 1: INITIALIZATION -->
+  <text x="600" y="120" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">INITIALIZATION PHASE</text>
+  
+  <!-- Step 0: Backend Startup -->
+  <rect x="680" y="140" width="440" height="65" fill="#fed7d7" stroke="#e53e3e" rx="5"/>
+  <text x="900" y="158" text-anchor="middle" font-size="14" font-weight="bold">Step 0: Backend Startup</text>
+  <text x="900" y="175" text-anchor="middle" font-size="12">Generate ML-KEM-768 server keypair + ML-DSA-44 verifier</text>
+  <text x="900" y="190" text-anchor="middle" font-size="10" fill="#666">ML-KEM Public: 1184 bytes, Private: 2400 bytes (stored)</text>
+  <text x="900" y="200" text-anchor="middle" font-size="10" fill="#666">Ready for encapsulation and signature verification</text>
+  
+  <!-- Step 1: Frontend Key Generation -->
+  <rect x="80" y="220" width="440" height="75" fill="#c6f6d5" stroke="#38a169" rx="5"/>
+  <text x="300" y="238" text-anchor="middle" font-size="14" font-weight="bold">Step 1: Frontend ML-DSA Key Generation</text>
+  <text x="300" y="255" text-anchor="middle" font-size="12">ml_dsa44.keygen() - Generate client signing keypair</text>
+  <text x="300" y="270" text-anchor="middle" font-size="10" fill="#666">Public Key: 1312 bytes, Secret Key: 2560 bytes</text>
+  <text x="300" y="285" text-anchor="middle" font-size="10" fill="#666">Library: @noble/post-quantum (FIPS 204)</text>
+  
+  <!-- Step 2: Get Server Public Key -->
+  <rect x="680" y="220" width="440" height="50" fill="#fbb6ce" stroke="#d53f8a" rx="5"/>
+  <text x="900" y="238" text-anchor="middle" font-size="14" font-weight="bold">Step 2: Provide ML-KEM Public Key</text>
+  <text x="900" y="253" text-anchor="middle" font-size="12">GET /kem/pubkey - Return server's 1184-byte public key</text>
+  <text x="900" y="263" text-anchor="middle" font-size="10" fill="#666">Same key used for all authentication requests</text>
+  
+  <!-- Arrow Step 2 -->
+  <path d="M 520 245 L 680 245" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="600" y="240" text-anchor="middle" font-size="10" fill="#4a5568">Request server ML-KEM pubkey</text>
+  
+  <!-- SECTION 2: AUTHENTICATION PROCESS -->
+  <text x="600" y="320" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">AUTHENTICATION PROCESS</text>
+  
+  <!-- Step 3: ML-KEM Encapsulation -->
+  <rect x="80" y="340" width="440" height="85" fill="#bee3f8" stroke="#3182ce" rx="5"/>
+  <text x="300" y="358" text-anchor="middle" font-size="14" font-weight="bold">Step 3: ML-KEM-768 Encapsulation</text>
+  <text x="300" y="375" text-anchor="middle" font-size="12">mlkem.encap(serverPublicKey)</text>
+  <text x="200" y="395" font-size="11" font-weight="bold" fill="#e53e3e">Ciphertext (1088 bytes)</text>
+  <text x="200" y="405" font-size="10" fill="#666">To send to backend</text>
+  <text x="400" y="395" font-size="11" font-weight="bold" fill="#3182ce">Shared Secret (32 bytes)</text>
+  <text x="400" y="405" font-size="10" fill="#666">For AES key derivation</text>
+  <text x="300" y="418" text-anchor="middle" font-size="10" fill="#38a169">Library: mlkem (FIPS 203)</text>
+  
+  <!-- Step 4: AES Key Derivation & Credential Encryption -->
+  <rect x="80" y="440" width="440" height="85" fill="#d6f5d6" stroke="#38a169" rx="5"/>
+  <text x="300" y="458" text-anchor="middle" font-size="14" font-weight="bold">Step 4: Credential Encryption</text>
+  <text x="300" y="475" text-anchor="middle" font-size="12">PBKDF2(sharedSecret) → AES-256-GCM key</text>
+  <text x="300" y="492" text-anchor="middle" font-size="12">AES.encrypt("username:password") + 12-byte nonce</text>
+  <text x="300" y="507" text-anchor="middle" font-size="10" fill="#666">Encrypted credentials + authentication tag</text>
+  <text x="300" y="518" text-anchor="middle" font-size="10" fill="#666">Web Crypto API - AES-256-GCM</text>
+  
+  <!-- Step 5: ML-DSA Signature Creation -->
+  <rect x="80" y="540" width="440" height="85" fill="#e9d5ff" stroke="#8b5cf6" rx="5"/>
+  <text x="300" y="558" text-anchor="middle" font-size="14" font-weight="bold">Step 5: Request Signing (ML-DSA-44)</text>
+  <text x="300" y="575" text-anchor="middle" font-size="12">Create message: {ct, nonce, enc, timestamp}</text>
+  <text x="300" y="592" text-anchor="middle" font-size="12">ml_dsa44.sign(secretKey, message) → 2420-byte signature</text>
+  <text x="300" y="607" text-anchor="middle" font-size="10" fill="#666">Library: @noble/post-quantum (FIPS 204)</text>
+  <text x="300" y="618" text-anchor="middle" font-size="10" fill="#666">Ensures request integrity and non-repudiation</text>
+  
+  <!-- Step 6: Send Signed Request -->
+  <rect x="80" y="640" width="440" height="70" fill="#fef3c7" stroke="#d97706" rx="5"/>
+  <text x="300" y="658" text-anchor="middle" font-size="14" font-weight="bold">Step 6: Send Enhanced Payload</text>
+  <text x="300" y="675" text-anchor="middle" font-size="12">POST /auth/login with:</text>
+  <text x="150" y="692" font-size="10">• ML-KEM ciphertext (1088 bytes)</text>
+  <text x="150" y="702" font-size="10">• Encrypted credentials + nonce</text>
+  <text x="350" y="692" font-size="10">• ML-DSA public key (1312 bytes)</text>
+  <text x="350" y="702" font-size="10">• ML-DSA signature (2420 bytes)</text>
+  
+  <!-- SECTION 3: BACKEND VERIFICATION -->
+  <text x="600" y="740" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">BACKEND VERIFICATION and PROCESSING</text>
+  
+  <!-- Step 7: ML-DSA Signature Verification -->
+  <rect x="680" y="760" width="440" height="85" fill="#e9d5ff" stroke="#8b5cf6" rx="5"/>
+  <text x="900" y="778" text-anchor="middle" font-size="14" font-weight="bold">Step 7: ML-DSA Signature Verification</text>
+  <text x="900" y="795" text-anchor="middle" font-size="12">Reconstruct message from payload + timestamp</text>
+  <text x="900" y="812" text-anchor="middle" font-size="12">ml_dsa.verify(message, signature, publicKey)</text>
+  <text x="900" y="827" text-anchor="middle" font-size="10" fill="#666">Library: liboqs ML-DSA-44 (FIPS 204)</text>
+  <text x="900" y="838" text-anchor="middle" font-size="10" font-weight="bold" fill="#8b5cf6">Request integrity VERIFIED</text>
+  
+  <!-- Arrow Step 6-7 -->
+  <path d="M 520 675 L 680 802" stroke="#d97706" stroke-width="4" marker-end="url(#arrowhead)"/>
+  <text x="580" y="720" text-anchor="middle" font-size="10" fill="#d97706">Enhanced signed</text>
+  <text x="580" y="732" text-anchor="middle" font-size="10" fill="#d97706">authentication payload</text>
+  
+  <!-- Step 8: ML-KEM Decapsulation -->
+  <rect x="680" y="860" width="440" height="70" fill="#fed7d7" stroke="#e53e3e" rx="5"/>
+  <text x="900" y="878" text-anchor="middle" font-size="14" font-weight="bold">Step 8: ML-KEM-768 Decapsulation</text>
+  <text x="900" y="895" text-anchor="middle" font-size="12">ml_kem.decap_secret(ciphertext, serverPrivateKey)</text>
+  <text x="900" y="910" text-anchor="middle" font-size="12">Recovers same 32-byte shared secret</text>
+  <text x="900" y="923" text-anchor="middle" font-size="10" fill="#666">Library: liboqs ML-KEM-768 (FIPS 203)</text>
+  
+  <!-- Step 9: Credential Decryption & Validation -->
+  <rect x="680" y="945" width="440" height="85" fill="#fbb6ce" stroke="#d53f8a" rx="5"/>
+  <text x="900" y="963" text-anchor="middle" font-size="14" font-weight="bold">Step 9: Credential Validation</text>
+  <text x="900" y="980" text-anchor="middle" font-size="12">PBKDF2(sharedSecret) → Same AES key</text>
+  <text x="900" y="997" text-anchor="middle" font-size="12">AES.decrypt(encryptedCreds) → "username:password"</text>
+  <text x="900" y="1012" text-anchor="middle" font-size="12">Validate against database (bcrypt)</text>
+  <text x="900" y="1025" text-anchor="middle" font-size="10" fill="#666">Database lookup + password hash verification</text>
+  
+  <!-- SECTION 4: SUCCESS RESPONSE -->
+  <text x="600" y="1065" text-anchor="middle" font-size="16" font-weight="bold" fill="#2d3748">SUCCESS RESPONSE</text>
+  
+  <!-- Step 10: JWT Token Creation & Response -->
+  <rect x="340" y="1085" width="520" height="60" fill="#c6f6d5" stroke="#38a169" rx="5"/>
+  <text x="600" y="1103" text-anchor="middle" font-size="14" font-weight="bold">Step 10: JWT Token Response</text>
+  <text x="600" y="1118" text-anchor="middle" font-size="12">Create JWT signed with AES key + Return success response</text>
+  <text x="600" y="1133" text-anchor="middle" font-size="10" fill="#666">Token contains user info + shared secret for future API calls</text>
+  <text x="600" y="1140" text-anchor="middle" font-size="10" fill="#666">Authentication complete - user logged in</text>
+  
+  <!-- Arrow Success Response -->
+  <path d="M 680 1015 L 520 1105" stroke="#38a169" stroke-width="3" marker-end="url(#arrowhead)"/>
+  <text x="570" y="1045" text-anchor="middle" font-size="10" fill="#38a169">JWT token +</text>
+  <text x="570" y="1057" text-anchor="middle" font-size="10" fill="#38a169">success response</text>
+  
+  <!-- Key Security Features Box -->
+  <rect x="80" y="1160" width="1040" height="90" fill="#fffbf0" stroke="#d69e2e" stroke-width="2" rx="5"/>
+  <text x="600" y="1180" text-anchor="middle" font-size="16" font-weight="bold" fill="#d69e2e">Enhanced Security Features (FIPS 203/204 Compliant)</text>
+  <text x="90" y="1198" font-size="12" fill="#744210">• ML-KEM-768 (FIPS 203): Quantum-safe key exchange with 1184-byte public keys and 1088-byte ciphertexts</text>
+  <text x="90" y="1212" font-size="12" fill="#744210">• ML-DSA-44 (FIPS 204): Digital signatures for request integrity (1312-byte pubkey, 2420-byte signatures)</text>
+  <text x="90" y="1226" font-size="12" fill="#744210">• Frontend: mlkem + @noble/post-quantum libraries for FIPS compliance</text>
+  <text x="90" y="1240" font-size="12" fill="#744210">• Backend: liboqs for production-grade ML-KEM + ML-DSA implementation</text>
+  
+  <!-- Arrow marker definition -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+     refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4a5568"/>
+    </marker>
+  </defs>
+</svg>
